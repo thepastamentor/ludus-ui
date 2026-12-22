@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Ludus UI{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+{% with msgs = get_flashed(request, session) %}{% for m in msgs %}<div class="flash {{ m[0] }}">{{ m[1] }}</div>{% endfor %}{% endwith %}
+
+<div class="grid-2">
+  <div class="panel">
+    <h2>You</h2>
+    <table>
+      <tr><th>User</th><td>{{ user.name or user.userID }}</td></tr>
+      <tr><th>User ID</th><td class="mono">{{ user.userID }}</td></tr>
+      <tr><th>Admin</th><td>{{ "Yes" if user.isAdmin else "No" }}</td></tr>
+      <tr><th>Proxmox user</th><td>{{ user.proxmoxUsername }}</td></tr>
+      <tr><th>Default range</th><td>{{ user.defaultRangeID or "—" }}</td></tr>
+      <tr><th>Ranges</th><td>{{ user.ranges | length }}</td></tr>
+    </table>
+  </div>
+  <div class="panel">
+    <h2>Quotas</h2>
+    <table>
+      <tr><th>RAM</th><td>{{ user.quotaRAM }} GB</td></tr>
+      <tr><th>CPU</th><td>{{ user.quotaCPU }} cores</td></tr>
+      <tr><th>Storage</th><td>{{ user.quotaStorage }} GB</td></tr>
+      <tr><th>VMs</th><td>{{ user.quotaVMs }}</td></tr>
+      <tr><th>Ranges</th><td>{{ user.quotaRanges }}</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Your ranges</h2>
+  {% if ranges %}
+  <table>
+    <thead><tr><th>Range</th><th>Name</th><th>State</th><th>VMs</th><th>Testing</th><th></th></tr></thead>
+    <tbody>
+    {% for r in ranges %}
+      <tr>
+        <td class="mono">{{ r.rangeID }}</td>
+        <td>{{ r.name }}</td>
+        <td>{{ state_badge(r.rangeState) | safe }}</td>
+        <td>{{ r.numberOfVMs }}</td>
+        <td>{{ "On" if r.testingEnabled else "Off" }}</td>
+        <td><a href="/ranges/{{ r.rangeID }}">Open</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No ranges accessible yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

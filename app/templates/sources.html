@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Sources · Ludus UI{% endblock %}
+{% block content %}
+<h1>Sources</h1>
+<p class="muted">Sources are git repos of blueprints, templates and Ansible roles. Adding a source
+  makes its blueprints available in the create-range dropdown.</p>
+{% with msgs = get_flashed(request, session) %}{% for m in msgs %}<div class="flash {{ m[0] }}">{{ m[1] }}</div>{% endfor %}{% endwith %}
+{% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+
+<div class="panel">
+  <h3>Add a source (git)</h3>
+  <form method="post" action="/sources/add">
+    {{ csrf_field(session) | safe }}
+    <div class="form-row">
+      <div style="flex:2"><label>Git URL</label>
+        <input type="text" name="url" required placeholder="https://github.com/org/ludus-source.git"></div>
+      <div><label>Ref (optional)</label><input type="text" name="ref" placeholder="main"></div>
+      <div><label>Source ID (optional)</label><input type="text" name="source_id"></div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" type="submit">Add source</button>
+  </form>
+</div>
+
+{% for s in sources %}
+<div class="panel">
+  <div class="flex-between">
+    <div>
+      <h3 class="mono" style="margin-bottom:2px">{{ s.name }}</h3>
+      <span class="muted">{{ s.sourceID }} · {{ s.type }} · synced {{ s.lastSyncedAt }}</span>
+    </div>
+    <div class="flex">
+      <form method="post" action="/sources/{{ s.sourceID }}/sync" class="inline">
+        {{ csrf_field(session) | safe }}
+        <button class="btn small ghost" type="submit">Sync</button>
+      </form>
+      <form method="post" action="/sources/{{ s.sourceID }}/delete" class="inline"
+            data-confirm="Delete source {{ s.sourceID }}? This removes its blueprints.">
+        {{ csrf_field(session) | safe }}
+        <button class="btn small danger" type="submit">Delete</button>
+      </form>
+    </div>
+  </div>
+  {% set cat = s.catalog or {} %}
+  <p class="muted">
+    Blueprints: {{ (cat.get('blueprints', {}) or {}).get('items', []) | length }} ·
+    Templates: {{ (cat.get('templates') or []) | length }} ·
+    Roles: {{ (cat.get('localRoles') or []) | length }}
+  </p>
+  {% set bl = (cat.get('blueprints', {}) or {}).get('items', []) %}
+  {% if bl %}
+  <table>
+    <thead><tr><th>Blueprint</th><th>Version</th><th>Installed</th></tr></thead>
+    <tbody>
+    {% for b in bl %}
+      <tr><td class="mono">{{ b.id }}</td><td>{{ b.version }}</td>
+          <td>{{ b.state or '—' }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+{% else %}
+<div class="panel"><p class="muted">No sources registered yet.</p></div>
+{% endfor %}
+{% endblock %}

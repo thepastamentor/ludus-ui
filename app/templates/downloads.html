@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Downloads · Ludus UI{% endblock %}
+{% block content %}
+<h1>Downloads</h1>
+<div class="panel">
+  <h3>Config files</h3>
+  <p class="muted">Range ID optional; leave blank for your default range.</p>
+  <table>
+    <thead><tr><th>Item</th><th>Range</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>WireGuard config</td><td>—</td>
+          <td><a class="btn small" href="/downloads/wireguard">Download</a></td></tr>
+      <tr><td>Ansible inventory</td><td>
+          <form method="get" action="/downloads/inventory" class="inline">
+            <input type="text" name="range_id" placeholder="Optional" style="width:160px">
+          </form></td>
+          <td><a class="btn small" href="/downloads/inventory">Download</a></td></tr>
+      <tr><td>SSH config</td><td>
+          <form method="get" action="/downloads/sshconfig" class="inline">
+            <input type="text" name="range_id" placeholder="Optional" style="width:160px">
+          </form></td>
+          <td><a class="btn small" href="/downloads/sshconfig">Download</a></td></tr>
+      <tr><td>RDP configs (zip)</td><td>
+          <form method="get" action="/downloads/rdpconfigs" class="inline">
+            <input type="text" name="range_id" placeholder="Optional" style="width:160px">
+          </form></td>
+          <td><a class="btn small" href="/downloads/rdpconfigs">Download</a></td></tr>
+      <tr><td>/etc/hosts</td><td>
+          <form method="get" action="/downloads/etchosts" class="inline">
+            <input type="text" name="range_id" placeholder="Optional" style="width:160px">
+          </form></td>
+          <td><a class="btn small" href="/downloads/etchosts">Download</a></td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

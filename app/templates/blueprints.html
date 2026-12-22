@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Blueprints · Ludus UI{% endblock %}
+{% block content %}
+<h1>Blueprints</h1>
+<p class="muted">Blueprints are pre-built range configurations. Pick one when creating a range,
+  or import your own bundle.</p>
+{% with msgs = get_flashed(request, session) %}{% for m in msgs %}<div class="flash {{ m[0] }}">{{ m[1] }}</div>{% endfor %}{% endwith %}
+{% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+
+<div class="panel">
+  <h3>Import a blueprint bundle (.tar.gz)</h3>
+  <form method="post" action="/blueprints/import" enctype="multipart/form-data">
+    {{ csrf_field(session) | safe }}
+    <label>Blueprint archive</label>
+    <input type="file" name="archive" accept=".tar.gz,.tgz" required>
+    <div class="spacer"></div>
+    <button class="btn" type="submit">Import blueprint</button>
+  </form>
+</div>
+
+<div class="panel">
+  <table>
+    <thead><tr><th>Blueprint ID</th><th>Name</th><th>Tags</th></tr></thead>
+    <tbody>
+    {% for b in blueprints %}
+      <tr>
+        <td class="mono">{{ b.blueprintID }}</td>
+        <td>{{ b.name }}</td>
+        <td>{% for t in (b.tags or [])[:5] %}<span class="badge muted">{{ t }}</span> {% endfor %}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="3" class="muted">No blueprints available.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

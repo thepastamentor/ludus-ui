@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Ranges · Ludus UI{% endblock %}
+{% block content %}
+<div class="flex-between">
+  <h1>Ranges</h1>
+  <a class="btn" href="#new-range" hx-boost="false">New range</a>
+</div>
+{% with msgs = get_flashed(request, session) %}{% for m in msgs %}<div class="flash {{ m[0] }}">{{ m[1] }}</div>{% endfor %}{% endwith %}
+
+{% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+
+<div class="panel" id="new-range">
+  <h3>Create a new range</h3>
+  <form method="post" action="/ranges/create">
+    {{ csrf_field(session) | safe }}
+    <div class="form-row">
+      <div><label>Range ID</label><input type="text" name="range_id" required pattern="[A-Za-z0-9_]+" placeholder="RED_TEAM"></div>
+      <div><label>Name</label><input type="text" name="name" required placeholder="Red Team Range"></div>
+    </div>
+    <div class="form-row">
+      <div><label>Description</label><input type="text" name="description"></div>
+      <div><label>Purpose</label><input type="text" name="purpose" placeholder="Testing"></div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label>From blueprint (optional)</label>
+        <select name="blueprint_id">
+          <option value="">— None (blank range) —</option>
+          {% for b in blueprints %}
+          <option value="{{ b.blueprintID }}">{{ b.name }} ({{ b.blueprintID }})</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <p class="muted">Tip: pick a blueprint such as GOAD to pre-fill the range config,
+      then open the range and deploy it.</p>
+    <div class="spacer"></div>
+    <button type="submit" class="btn">Create</button>
+  </form>
+</div>
+
+<div class="panel">
+  <table>
+    <thead><tr><th>Range</th><th>Name</th><th>State</th><th>VMs</th><th>Testing</th><th>Deployed</th><th></th></tr></thead>
+    <tbody>
+    {% for r in ranges %}
+      <tr>
+        <td class="mono">{{ r.rangeID }}</td>
+        <td>{{ r.name }}</td>
+        <td>{{ state_badge(r.rangeState) | safe }}</td>
+        <td>{{ r.numberOfVMs }}</td>
+        <td>{{ "On" if r.testingEnabled else "Off" }}</td>
+        <td>{{ (r.lastDeployment or "")[:19] }}</td>
+        <td class="flex">
+          <a class="btn small" href="/ranges/{{ r.rangeID }}">Open</a>
+          <a class="btn small ghost" href="/ranges/{{ r.rangeID }}/config">Config</a>
+          <form method="post" action="/ranges/delete/{{ r.rangeID }}" class="inline"
+                data-confirm="Delete range {{ r.rangeID }}? This cannot be undone.">
+            {{ csrf_field(session) | safe }}
+            <button type="submit" class="btn small danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="muted">No ranges.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

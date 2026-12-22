@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Login · Ludus UI{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <div class="panel">
+    <h2>Log in</h2>
+    <p class="muted">Enter your Ludus API key to continue. It is stored only in
+      your server-side session and never sent to your browser again.</p>
+    {% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+    <form method="post" action="/login">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <label>Ludus API key</label>
+      <input type="password" name="api_key" autocomplete="off" required autofocus>
+      <div class="spacer"></div>
+      <button type="submit" class="btn" style="width:100%">Log in</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

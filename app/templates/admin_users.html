@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Users · Ludus UI{% endblock %}
+{% block content %}
+<h1>Users (admin)</h1>
+{% with msgs = get_flashed(request, session) %}{% for m in msgs %}<div class="flash {{ m[0] }}">{{ m[1] }}</div>{% endfor %}{% endwith %}
+{% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+
+<div class="panel">
+  <h3>Create user</h3>
+  <form method="post" action="/admin/users/create">
+    {{ csrf_field(session) | safe }}
+    <div class="form-row">
+      <div><label>User ID</label><input type="text" name="user_id" required pattern="[A-Za-z0-9]{1,20}"></div>
+      <div><label>Name</label><input type="text" name="name" required></div>
+    </div>
+    <div class="form-row">
+      <div><label>Email</label><input type="email" name="email"></div>
+      <div><label>Admin?</label>
+        <select name="is_admin"><option value="false">No</option><option value="true">Yes</option></select></div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" type="submit">Create (shows API key)</button>
+  </form>
+</div>
+
+<div class="panel">
+  <table>
+    <thead><tr><th>User ID</th><th>Name</th><th>Admin</th><th>Proxmox</th><th>Last active</th><th></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr>
+        <td class="mono">{{ u.userID }}</td>
+        <td>{{ u.name }}</td>
+        <td>{{ "Yes" if u.isAdmin else "No" }}</td>
+        <td>{{ u.proxmoxUsername }}</td>
+        <td>{{ (u.dateLastActive or "")[:19] }}</td>
+        <td class="flex">
+          <form method="post" action="/admin/users/impersonate" class="inline"
+                title="View and manage this user's ranges">
+            {{ csrf_field(session) | safe }}
+            <input type="hidden" name="user_id" value="{{ u.userID }}">
+            <button class="btn small" type="submit">View ranges</button>
+          </form>
+          <form method="post" action="/admin/users/reset-key" class="inline">
+            {{ csrf_field(session) | safe }}
+            <input type="hidden" name="user_id" value="{{ u.userID }}">
+            <button class="btn small ghost" type="submit">Reset key</button>
+          </form>
+          <form method="post" action="/admin/users/delete" class="inline"
+                data-confirm="Delete user {{ u.userID }}?">
+            {{ csrf_field(session) | safe }}
+            <input type="hidden" name="user_id" value="{{ u.userID }}">
+            <input type="hidden" name="delete_range" value="true">
+            <button class="btn small danger" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="muted">No users.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Snapshots · Ludus UI{% endblock %}
+{% block content %}
+<h1>Snapshots</h1>
+{% with msgs = get_flashed(request, session) %}{% for m in msgs %}<div class="flash {{ m[0] }}">{{ m[1] }}</div>{% endfor %}{% endwith %}
+{% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+
+<div class="panel">
+  <form method="get" action="/snapshots" class="flex">
+    <div style="flex:1"><label>Range ID</label>
+      <input type="text" name="range" value="{{ range }}" placeholder="Leave blank for default range"></div>
+    <div style="margin-top:24px"><button class="btn" type="submit">Load snapshots</button></div>
+  </form>
+</div>
+
+{% if range %}
+<div class="panel">
+  <h3>Take snapshot</h3>
+  <form method="post" action="/snapshots/create">
+    {{ csrf_field(session) | safe }}
+    <input type="hidden" name="range" value="{{ range }}">
+    <div class="form-row">
+      <div><label>Name</label><input type="text" name="name" required placeholder="pre-test"></div>
+      <div><label>Description</label><input type="text" name="description"></div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" type="submit">Snapshot all VMs</button>
+  </form>
+</div>
+
+<div class="panel">
+  <h3>Snapshots</h3>
+  <table>
+    <thead><tr><th>Name</th><th>VM</th><th>VM ID</th><th></th></tr></thead>
+    <tbody>
+    {% for s in snapshots %}
+      <tr>
+        <td class="mono">{{ s.name }}</td>
+        <td>{{ s.vmname or "—" }}</td>
+        <td>{{ s.vmid }}</td>
+        <td class="flex">
+          <form method="post" action="/snapshots/{{ s.name }}/rollback" class="inline"
+                data-confirm="Roll back {{ s.vmid }} to snapshot {{ s.name }}?">
+            {{ csrf_field(session) | safe }}
+            <input type="hidden" name="range" value="{{ range }}">
+            <button class="btn small" type="submit">Rollback</button>
+          </form>
+          <form method="post" action="/snapshots/{{ s.name }}/delete" class="inline"
+                data-confirm="Delete snapshot {{ s.name }}?">
+            {{ csrf_field(session) | safe }}
+            <input type="hidden" name="range" value="{{ range }}">
+            <button class="btn small danger" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4" class="muted">No snapshots for this range.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

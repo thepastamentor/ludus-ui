@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Templates · Ludus UI{% endblock %}
+{% block content %}
+<h1>VM Templates</h1>
+{% with msgs = get_flashed(request, session) %}{% for m in msgs %}<div class="flash {{ m[0] }}">{{ m[1] }}</div>{% endfor %}{% endwith %}
+{% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+
+<div class="panel">
+  <h3>Build templates</h3>
+  <form method="post" action="/templates/build">
+    {{ csrf_field(session) | safe }}
+    <label>Template names (comma-separated; blank = build all)</label>
+    <input type="text" name="names" placeholder="win2019-server-x64-template, kali-template">
+    <label>Parallel builds</label>
+    <input type="number" name="parallel" value="1" min="1" max="10">
+    <div class="spacer"></div>
+    <button class="btn" type="submit">Start build</button>
+  </form>
+</div>
+
+<div class="panel">
+  <h3>Current builds</h3>
+  <table>
+    <thead><tr><th>Template</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for t in status %}
+      <tr><td class="mono">{{ t.name }}</td>
+          <td>{{ state_badge(t.status) | safe }}</td></tr>
+    {% else %}
+      <tr><td colspan="2" class="muted">No active builds.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="panel">
+  <h3>Available templates</h3>
+  <table>
+    <thead><tr><th>Name</th><th>OS</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for t in templates %}
+      <tr>
+        <td class="mono">{{ t.name }}</td>
+        <td>{{ t.os }}</td>
+        <td>{{ state_badge(t.status or ('built' if t.built else 'not_built')) | safe }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="3" class="muted">No templates.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="panel">
+  <div class="flex-between">
+    <h3>Build logs</h3>
+    <button class="btn small ghost" hx-get="/templates/logs/partial?cursor=0"
+            hx-target="#tlogbox" hx-swap="innerHTML">Refresh</button>
+  </div>
+  <div id="tlogbox" class="logbox" data-logscroll hx-trigger="every 4s"
+       hx-get="/templates/logs/partial?cursor=0" hx-swap="outerHTML">Loading logs…</div>
+</div>
+{% endblock %}

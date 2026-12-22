@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Group {{ name }} · Ludus UI{% endblock %}
+{% block content %}
+<div class="flex-between">
+  <h1 class="mono">Group: {{ name }}</h1>
+  <a class="btn ghost" href="/admin/groups">Back</a>
+</div>
+{% with msgs = get_flashed(request, session) %}{% for m in msgs %}<div class="flash {{ m[0] }}">{{ m[1] }}</div>{% endfor %}{% endwith %}
+{% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+
+<div class="grid-2">
+  <div class="panel">
+    <h3>Members</h3>
+    <form method="post" action="/admin/groups/{{ name }}/members/add">
+      {{ csrf_field(session) | safe }}
+      <label>User IDs (comma-separated)</label>
+      <input type="text" name="user_ids" placeholder="JD, SMITH">
+      <div class="spacer"></div>
+      <button class="btn small" type="submit">Add members</button>
+    </form>
+    <table style="margin-top:12px">
+      <thead><tr><th>User</th><th>Role</th><th></th></tr></thead>
+      <tbody>
+      {% for m in members %}
+        <tr>
+          <td class="mono">{{ m.userID }}</td>
+          <td>{{ m.role }}</td>
+          <td>
+            <form method="post" action="/admin/groups/{{ name }}/members/remove" class="inline">
+              {{ csrf_field(session) | safe }}
+              <input type="hidden" name="user_ids" value="{{ m.userID }}">
+              <button class="btn small danger" type="submit">Remove</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}<tr><td colspan="3" class="muted">No members.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h3>Ranges</h3>
+    <form method="post" action="/admin/groups/{{ name }}/ranges/add">
+      {{ csrf_field(session) | safe }}
+      <label>Range IDs (comma-separated)</label>
+      <input type="text" name="range_ids" placeholder="VG, RED_TEAM">
+      <div class="spacer"></div>
+      <button class="btn small" type="submit">Add ranges</button>
+    </form>
+    <table style="margin-top:12px">
+      <thead><tr><th>Range</th><th></th></tr></thead>
+      <tbody>
+      {% for r in granges %}
+        <tr>
+          <td class="mono">{{ r.rangeID }}</td>
+          <td>
+            <form method="post" action="/admin/groups/{{ name }}/ranges/remove" class="inline">
+              {{ csrf_field(session) | safe }}
+              <input type="hidden" name="range_ids" value="{{ r.rangeID }}">
+              <button class="btn small danger" type="submit">Remove</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}<tr><td colspan="2" class="muted">No ranges.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

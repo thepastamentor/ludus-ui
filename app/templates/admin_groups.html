@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Groups · Ludus UI{% endblock %}
+{% block content %}
+<h1>Groups (admin)</h1>
+{% with msgs = get_flashed(request, session) %}{% for m in msgs %}<div class="flash {{ m[0] }}">{{ m[1] }}</div>{% endfor %}{% endwith %}
+{% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+
+<div class="panel">
+  <h3>Create group</h3>
+  <form method="post" action="/admin/groups/create">
+    {{ csrf_field(session) | safe }}
+    <div class="form-row">
+      <div><label>Name</label><input type="text" name="name" required></div>
+      <div><label>Description</label><input type="text" name="description"></div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" type="submit">Create</button>
+  </form>
+</div>
+
+<div class="panel">
+  <table>
+    <thead><tr><th>Name</th><th>Members</th><th>Managers</th><th>Ranges</th><th></th></tr></thead>
+    <tbody>
+    {% for g in groups %}
+      <tr>
+        <td class="mono">{{ g.name }}</td>
+        <td>{{ g.numMembers }}</td>
+        <td>{{ g.numManagers }}</td>
+        <td>{{ g.numRanges }}</td>
+        <td class="flex">
+          <a class="btn small ghost" href="/admin/groups/{{ g.name }}/manage">Manage</a>
+          <form method="post" action="/admin/groups/delete" class="inline"
+                data-confirm="Delete group {{ g.name }}?">
+            {{ csrf_field(session) | safe }}
+            <input type="hidden" name="name" value="{{ g.name }}">
+            <button class="btn small danger" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="muted">No groups.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

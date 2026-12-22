@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}{{ range_id }} · Ludus UI{% endblock %}
+{% block content %}
+{% with msgs = get_flashed(request, session) %}{% for m in msgs %}<div class="flash {{ m[0] }}">{{ m[1] }}</div>{% endfor %}{% endwith %}
+{% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+
+<div class="flex-between">
+  <h1 class="mono">{{ range_id }}</h1>
+  <div class="flex">
+    <a class="btn ghost" href="/ranges/{{ range_id }}/config">Config &amp; Deploy</a>
+    <a class="btn ghost" href="/snapshots?range={{ range_id }}">Snapshots</a>
+    {% if is_admin %}
+    <details class="btn ghost" style="position:relative">
+      <summary style="cursor:pointer">Make blueprint</summary>
+      <div class="blueprint-pop">
+        <form method="post" action="/ranges/{{ range_id }}/make-blueprint">
+          {{ csrf_field(session) | safe }}
+          <label>New blueprint ID</label>
+          <input type="text" name="blueprint_id" required placeholder="my-blueprint" style="width:220px">
+          <label>Name</label>
+          <input type="text" name="name" placeholder="My blueprint">
+          <div class="spacer"></div>
+          <button class="btn small" type="submit">Create blueprint</button>
+        </form>
+      </div>
+    </details>
+    {% endif %}
+  </div>
+</div>
+
+{% if rng %}
+<div class="grid-2">
+  <div class="panel"><h3>Range</h3>
+    <table>
+      <tr><th>Name</th><td>{{ rng.name }}</td></tr>
+      <tr><th>State</th><td>{{ state_badge(rng.rangeState) | safe }}</td></tr>
+      <tr><th>Purpose</th><td>{{ rng.purpose }}</td></tr>
+      <tr><th>Testing</th><td>{{ "On" if rng.testingEnabled else "Off" }}</td></tr>
+      <tr><th>VMs</th><td>{{ rng.numberOfVMs }}</td></tr>
+    </table>
+  </div>
+  <div class="panel"><h3>Power control</h3>
+    <p class="muted">Operate on all VMs, or enter a comma-separated list of VM names.</p>
+    <form method="post" action="/ranges/{{ range_id }}/power">
+      {{ csrf_field(session) | safe }}
+      <input type="hidden" name="action" value="on">
+      <input type="hidden" name="machines" value="all">
+      <button type="submit" class="btn">Power all on</button>
+    </form>
+    <div class="spacer"></div>
+    <form method="post" action="/ranges/{{ range_id }}/power">
+      {{ csrf_field(session) | safe }}
+      <input type="hidden" name="action" value="off">
+      <input type="hidden" name="machines" value="all">
+      <button type="submit" class="btn danger">Power all off</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{% if is_admin %}
+<div class="panel">
+  <h3>Assign to user</h3>
+  <p class="muted">Grant another user access to this range (admins keep access).</p>
+  <form method="post" action="/ranges/{{ range_id }}/assign" class="flex">
+    {{ csrf_field(session) | safe }}
+    <select name="user_id" required>
+      <option value="">Select user…</option>
+      {% for u in users %}
+      <option value="{{ u.userID }}">{{ u.name or u.userID }} ({{ u.userID }})</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn">Assign</button>
+  </form>
+  {% if access %}
+  <table style="margin-top:12px">
+    <thead><tr><th>User</th><th>Access</th><th></th></tr></thead>
+    <tbody>
+    {% for a in access %}
+      <tr>
+        <td class="mono">{{ a.userID }}</td>
+        <td>{{ a.accessType }}</td>
+        <td>
+          {% if a.userID != range_id %}
+          <form method="post" action="/ranges/{{ range_id }}/revoke" class="inline">
+            {{ csrf_field(session) | safe }}
+            <input type="hidden" name="user_id" value="{{ a.userID }}">
+            <button type="submit" class="btn small danger">Revoke</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="panel">
+  <h3>VMs</h3>
+  <table>
+    <thead><tr><th>Name</th><th>ID</th><th>IP</th><th>RAM</th><th>State</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for vm in vms %}
+      {% set powered = vm.poweredOn if vm.poweredOn is defined else vm.powered_on %}
+      <tr>
+        <td class="mono">{{ vm.name }}</td>
+        <td>{{ vm.proxmoxID if vm.proxmoxID is defined else vm.vmid }}</td>
+        <td>{{ vm.ip or "—" }}</td>
+        <td>{{ vm.ram if vm.ram is defined else (vm.ram_gb or "—") }}</td>
+        <td>{{ "On" if powered else "Off" }}</td>
+        <td>
+          <form method="post" action="/ranges/{{ range_id }}/power" class="inline">
+            {{ csrf_field(session) | safe }}
+            <input type="hidden" name="action" value="{{ 'off' if powered else 'on' }}">
+            <input type="hidden" name="machines" value="{{ vm.name }}">
+            <button type="submit" class="btn small {{ 'danger' if powered else '' }}">
+              {{ 'Power off' if powered else 'Power on' }}
+            </button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="muted">No VMs in this range.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

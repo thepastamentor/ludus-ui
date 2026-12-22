@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Ludus UI{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/vendor/htmx.min.js" defer></script>
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+{% if session %}
+<header class="topbar">
+  <div class="brand"><a href="/">Ludus UI</a></div>
+  <nav class="nav">
+    <a href="/ranges">Ranges</a>
+    <a href="/templates">Templates</a>
+    <a href="/snapshots">Snapshots</a>
+    <a href="/sources">Sources</a>
+    <a href="/blueprints">Blueprints</a>
+    {% if session.whoami.user.isAdmin %}<a href="/admin/users">Users</a>{% endif %}
+    {% if session.whoami.user.isAdmin %}<a href="/admin/groups">Groups</a>{% endif %}
+    <a href="/downloads">Downloads</a>
+  </nav>
+  <div class="user">
+    <span>{{ session.whoami.user.name or session.whoami.user.userID }}
+      {% if session.whoami.user.isAdmin %}(admin){% endif %}</span>
+    <form method="post" action="/logout" class="inline"
+          hx-post="/logout" hx-target="body">
+      {{ csrf_field(session) | safe }}
+      <button type="submit" class="linkbtn">Logout</button>
+    </form>
+  </div>
+</header>
+{% endif %}
+
+{% if session and session.get('impersonating') %}
+<div class="impersonate-banner">
+  <span><strong>Viewing as {{ session.impersonating }}</strong> — you are acting with your admin rights on this user's ranges.</span>
+  <form method="post" action="/admin/users/stop-impersonate" class="inline">
+    {{ csrf_field(session) | safe }}
+    <button type="submit" class="linkbtn">Stop impersonating</button>
+  </form>
+</div>
+{% endif %}
+
+<main class="container">
+  {% block content %}{% endblock %}
+</main>
+
+<div id="flash-container"></div>
+{% block scripts %}{% endblock %}
+</body>
+</html>
