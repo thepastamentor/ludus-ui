@@ -1,0 +1,24 @@
+[Unit]
+Description=Ludus UI web interface
+After=network-online.target ludus.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ludusui
+Group=ludusui
+WorkingDirectory=/opt/ludus-ui
+# The app talks only to the Ludus API on loopback and holds no secrets.
+Environment=LUDUSUI_API_URL=https://127.0.0.1:8080/api/v2
+Environment=LUDUSUI_ADMIN_URL=https://127.0.0.1:8081/api/v2
+Environment=LUDUSUI_HOST=0.0.0.0
+Environment=LUDUSUI_PORT=8443
+ExecStart=/opt/ludus-ui/venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8443 --ssl-keyfile /opt/ludus-ui/certs/ludusui.key --ssl-certfile /opt/ludus-ui/certs/ludusui.crt
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
