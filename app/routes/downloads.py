@@ -34,8 +34,8 @@ def _download(request, session, fn):
 @router.get("/downloads/wireguard")
 def download_wireguard(request: Request, session=Depends(require_session)):
     def _f():
-        resp = ludus.wireguard_config(session["api_key"])
-        return _serve(resp.content, resp.headers.get("content-type", "text/plain"), "wg0.conf")
+        content, ctype, name = ludus.wireguard_config(session["api_key"])
+        return _serve(content, ctype, name)
     return _download(request, session, _f)
 
 
@@ -43,7 +43,7 @@ def download_wireguard(request: Request, session=Depends(require_session)):
 def download_inventory(request: Request, range_id: str = "", session=Depends(require_session)):
     viewing = impersonating_user(session)
     def _f():
-        content, ctype, disp, name = ludus.ansible_inventory(session["api_key"], range_id or None, user_id=viewing)
+        content, ctype, name = ludus.ansible_inventory(session["api_key"], range_id or None, user_id=viewing)
         return _serve(content, ctype, name)
     return _download(request, session, _f)
 
@@ -52,7 +52,7 @@ def download_inventory(request: Request, range_id: str = "", session=Depends(req
 def download_sshconfig(request: Request, range_id: str = "", session=Depends(require_session)):
     viewing = impersonating_user(session)
     def _f():
-        content, ctype, disp, name = ludus.ssh_config(session["api_key"], range_id or None, user_id=viewing)
+        content, ctype, name = ludus.ssh_config(session["api_key"], range_id or None, user_id=viewing)
         return _serve(content, ctype, name)
     return _download(request, session, _f)
 
@@ -61,7 +61,7 @@ def download_sshconfig(request: Request, range_id: str = "", session=Depends(req
 def download_rdpconfigs(request: Request, range_id: str = "", session=Depends(require_session)):
     viewing = impersonating_user(session)
     def _f():
-        content, ctype, disp, name = ludus.rdp_configs(session["api_key"], range_id or None, user_id=viewing)
+        content, ctype, name = ludus.rdp_configs(session["api_key"], range_id or None, user_id=viewing)
         return _serve(content, ctype, name)
     return _download(request, session, _f)
 
@@ -70,6 +70,6 @@ def download_rdpconfigs(request: Request, range_id: str = "", session=Depends(re
 def download_etchosts(request: Request, range_id: str = "", session=Depends(require_session)):
     viewing = impersonating_user(session)
     def _f():
-        content, ctype, disp, name = ludus.etchosts(session["api_key"], range_id or None, user_id=viewing)
+        content, ctype, name = ludus.etchosts(session["api_key"], range_id or None, user_id=viewing)
         return _serve(content, ctype, name)
     return _download(request, session, _f)

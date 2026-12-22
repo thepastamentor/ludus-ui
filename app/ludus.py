@@ -424,29 +424,41 @@ def remove_group_ranges(api_key, name, range_ids):
 # --------------------------------------------------------------------------
 
 def wireguard_config(api_key):
-    return _request("GET", "/user/wireguard", api_key, raw=True)
+    return _get_text_download(api_key, "/user/wireguard", None, None, "wg0.conf",
+                              nested_key="wireGuardConfig")
 
 
 def ansible_inventory(api_key, range_id=None, user_id=None):
-    return _get_download(api_key, "/range/ansibleinventory", range_id, user_id,
-                         "inventory.ini")
+    return _get_text_download(api_key, "/range/ansibleinventory", range_id, user_id,
+                              "inventory.ini")
 
 
 def ssh_config(api_key, range_id=None, user_id=None):
-    return _get_download(api_key, "/range/sshconfig", range_id, user_id, "ssh_config")
+    return _get_text_download(api_key, "/range/sshconfig", range_id, user_id, "ssh_config")
 
 
 def rdp_configs(api_key, range_id=None, user_id=None):
-    return _get_download(api_key, "/range/rdpconfigs", range_id, user_id, "rdp_configs.zip")
+    return _get_raw_download(api_key, "/range/rdpconfigs", range_id, user_id,
+                             "rdp_configs.zip")
 
 
 def etchosts(api_key, range_id=None, user_id=None):
-    return _get_download(api_key, "/range/etchosts", range_id, user_id, "hosts")
+    return _get_text_download(api_key, "/range/etchosts", range_id, user_id, "hosts")
 
 
-def _get_download(api_key, path, range_id, user_id, fallback_name):
+def _get_text_download(api_key, path, range_id, user_id, fallback_name, nested_key=None):
+    """Download endpoints wrap the text in a JSON envelope; unwrap it."""
+    import json
     query = _range_query(range_id, user_id)
     resp = _request("GET", path, api_key, query=query, raw=True)
-    ctype = resp.headers.get("content-type", "application/octet-stream")
-    disp = resp.headers.get("content-disposition", "")
-    return resp.content, ctype, disp, fallback_name
+    data = json.loads(resp.content.decode("utf-8"))
+    text = data.get("result", "")
+    if isinstance(text, dict) and nested_key:
+        text = text.get(nested_key, "")
+    return text.encode("utf-8"), "text/plain", fallback_name
+
+
+def _get_raw_download(api_key, path, range_id, user_id, fallback_name):
+    query = _range_query(range_id, user_id)
+    resp = _request("GET", path, api_key, query=query, raw=True)
+    return resp.content, resp.headers.get("content-type", "application/octet-stream"), fallback_name
